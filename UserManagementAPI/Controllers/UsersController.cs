@@ -19,7 +19,6 @@ namespace UserManagementAPI.Controllers
         public async Task<IActionResult> GetAllUsers()
         {
             var users = await userService.GetAllUsers();
-
             return Ok(users);
         }
 
@@ -46,6 +45,32 @@ namespace UserManagementAPI.Controllers
                 new { id = createdUser.Id },
                 createdUser
             );
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateUser(int id, User user)
+        {
+            var updatedUser = await userService.UpdateUser(id, user);
+
+            if (updatedUser == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updatedUser);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteUser(int id)
+        {
+            var deleted = await userService.DeleteUser(id);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
     }
 }

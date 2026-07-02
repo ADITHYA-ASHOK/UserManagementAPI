@@ -33,5 +33,39 @@ namespace UserManagementAPI.Services
 
             return user;
         }
+
+        public async Task<User?> UpdateUser(int id, User user)
+        {
+            var existingUser = await dbContext.Users.FindAsync(id);
+
+            if (existingUser == null)
+            {
+                return null;
+            }
+
+            existingUser.FirstName = user.FirstName;
+            existingUser.LastName = user.LastName;
+            existingUser.Email = user.Email;
+            existingUser.Phone = user.Phone;
+
+            await dbContext.SaveChangesAsync();
+
+            return existingUser;
+        }
+
+        public async Task<bool> DeleteUser(int id)
+        {
+            var user = await dbContext.Users.FindAsync(id);
+
+            if (user == null)
+            {
+                return false;
+            }
+
+            dbContext.Users.Remove(user);
+            await dbContext.SaveChangesAsync();
+
+            return true;
+        }
     }
 }
