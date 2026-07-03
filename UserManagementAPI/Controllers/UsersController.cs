@@ -18,59 +18,107 @@ namespace UserManagementAPI.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllUsers()
         {
-            var users = await userService.GetAllUsers();
-            return Ok(users);
+            try
+            {
+                var users = await userService.GetAllUsers();
+                return Ok(users);
+            }
+            catch
+            {
+                return StatusCode(500, "Internal Server Error");
+            }
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(int id)
         {
-            var user = await userService.GetUserById(id);
-
-            if (user == null)
+            try
             {
-                return NotFound();
+                var user = await userService.GetUserById(id);
+
+                if (user == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(user);
             }
-
-            return Ok(user);
+            catch
+            {
+                return StatusCode(500, "Internal Server Error");
+            }
         }
-
         [HttpPost]
         public async Task<IActionResult> CreateUser(User user)
         {
-            var createdUser = await userService.CreateUser(user);
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
 
-            return CreatedAtAction(
-                nameof(GetUserById),
-                new { id = createdUser.Id },
-                createdUser
-            );
+                var createdUser = await userService.CreateUser(user);
+
+                if (createdUser == null)
+                {
+                    return BadRequest("Email already exists.");
+                }
+
+                return CreatedAtAction(
+                    nameof(GetUserById),
+                    new { id = createdUser.Id },
+                    createdUser);
+            }
+            catch
+            {
+                return StatusCode(500, "Internal Server Error");
+            }
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(int id, User user)
         {
-            var updatedUser = await userService.UpdateUser(id, user);
-
-            if (updatedUser == null)
+            try
             {
-                return NotFound();
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
+
+                var updatedUser = await userService.UpdateUser(id, user);
+
+                if (updatedUser == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(updatedUser);
             }
-
-            return Ok(updatedUser);
+            catch
+            {
+                return StatusCode(500, "Internal Server Error");
+            }
         }
-
+       
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
-            var deleted = await userService.DeleteUser(id);
-
-            if (!deleted)
+            try
             {
-                return NotFound();
-            }
+                var deleted = await userService.DeleteUser(id);
 
-            return NoContent();
+                if (!deleted)
+                {
+                    return NotFound();
+                }
+
+                return NoContent();
+            }
+            catch
+            {
+                return StatusCode(500, "Internal Server Error");
+            }
         }
     }
 }

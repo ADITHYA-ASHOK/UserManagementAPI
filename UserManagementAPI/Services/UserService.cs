@@ -24,8 +24,16 @@ namespace UserManagementAPI.Services
             return await dbContext.Users.FindAsync(id);
         }
 
-        public async Task<User> CreateUser(User user)
+        public async Task<User?> CreateUser(User user)
         {
+            var existingUser = await dbContext.Users
+                .FirstOrDefaultAsync(x => x.Email == user.Email);
+
+            if (existingUser != null)
+            {
+                return null;
+            }
+
             user.CreatedDate = DateTime.Now;
 
             await dbContext.Users.AddAsync(user);
@@ -43,6 +51,14 @@ namespace UserManagementAPI.Services
                 return null;
             }
 
+            var duplicateEmail = await dbContext.Users
+                .AnyAsync(x => x.Email == user.Email && x.Id != id);
+
+            if (duplicateEmail)
+            {
+                return null;
+            }
+
             existingUser.FirstName = user.FirstName;
             existingUser.LastName = user.LastName;
             existingUser.Email = user.Email;
@@ -52,7 +68,6 @@ namespace UserManagementAPI.Services
 
             return existingUser;
         }
-
         public async Task<bool> DeleteUser(int id)
         {
             var user = await dbContext.Users.FindAsync(id);
